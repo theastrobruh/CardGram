@@ -38,6 +38,10 @@ Run this before claiming a CardGram-style UI is done. Take screenshots; do not j
 
 ## Card formats
 
+- [ ] Static 3D edits (`speed = 0`, `float = 'off'`) update immediately via `requestRender()` when changing sliders, backgrounds, or card faces.
+- [ ] Custom background upload validates MIME/size via `optimizeImage()` and applies cleanly without CSP errors.
+- [ ] Zero console errors and zero CSP violations (including music/radio playback and 3D Studio).
+
 - [ ] `Auto` matches the loaded artwork (5:7, Yu-Gi-Oh! 0.746, tarot…): the card is neither stretched nor cropped.
 - [ ] Each format (`tcg`, `ygo`, `tarot`, `mini`, `wide`, `square`) keeps the card inside the 9:16 stage at the default camera distance.
 - [ ] Changing format while a pose/keyframe is active keeps the card framed.

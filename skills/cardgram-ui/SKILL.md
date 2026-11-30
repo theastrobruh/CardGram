@@ -23,8 +23,12 @@ Current version: **v0.5.5** (`data-version`, the `?v=` query strings and `APP_VE
 | `assets/js/i18n.js` | Studio dictionary ES/EN/DE + language switch | Studio strings |
 | `assets/js/hub-i18n.js` | Hub dictionary, merged into `I18N` on load | Hub strings |
 | `assets/js/export.js` | Video recording + PNG snapshot plumbing | Export flow |
-| `assets/js/sound.js` | Synthesized Web Audio palette, global gesture delegation, sound toggle state | Adding a sound, changing feedback |
-| `assets/data/cards/catalog.js` | Collections and cards (front/back/thumbs/lore/stats) | Adding a card or collection |
+| `assets/js/sound.js` | Synthesized Web Audio palette + `.mp3` gesture samples, sound toggle state | Adding a sound, changing feedback |
+| `assets/js/music.js` | Ambient playlist (`assets/audio/playlist.json`) + `laut.fm` lo-fi radio streams | Background music, radio streams |
+| `assets/js/boot.js` | Boot veil: blocks only on first carousel image, lazy-loads rest via `requestIdleCallback` | Boot screen, initial load perf |
+| `assets/js/idb.js` | `CardGramIDB` helper (reserved, not yet loaded in `index.html`) | Future IndexedDB media storage |
+| `assets/js/devmode.js` | Local-only visual inspector; dynamically loaded on `localhost`/`127.0.0.1`, excluded from `_site/` | Local dev inspector |
+| `assets/data/cards/catalog.js` | Collections and cards (`.webp` front/back/thumbs, lore, stats) | Adding a card or collection |
 
 ## Read in this order
 
@@ -73,7 +77,7 @@ For every change: **screenshot the real page** at 390×844, 492×893 and 1440×9
 
 ### The rev rule (this bites every time)
 
-Every asset is referenced with a cache-busting query: `assets/css/hub.css?v=0.5.5&rev=31`.
+Every asset is referenced with a cache-busting query: `assets/css/hub.css?v=0.5.5&rev=415`.
 
 **After editing any CSS or JS, bump `rev` on every asset tag in `index.html`** (keep them identical):
 
@@ -81,7 +85,7 @@ Every asset is referenced with a cache-busting query: `assets/css/hub.css?v=0.5.
 $p='index.html'; $u=New-Object System.Text.UTF8Encoding($false)
 $f=Join-Path (Get-Location) $p
 $t=[System.IO.File]::ReadAllText($f,$u)
-[System.IO.File]::WriteAllText($f,[regex]::Replace($t,'rev=\d+','rev=32'),$u)
+[System.IO.File]::WriteAllText($f,[regex]::Replace($t,'rev=\d+','rev=416'),$u)
 ```
 
 Symptom when you forget: the browser serves the old file, `data-i18n` shows raw keys, new controls don't exist, and you debug a ghost. **If something "didn't apply", check `rev` before anything else.**
@@ -94,11 +98,11 @@ For bulk edits use `[System.IO.File]::ReadAllText/WriteAllText` with `UTF8Encodi
 - **Reuse before inventing.** Tokens live in `app.css` §1; class names are stable and referenced by `hub.js`/`app.js`. Prefer editing an existing rule over adding a parallel one.
 - **Cards can be any ratio.** Hub frames take `--card-ratio` (5:7 fallback) from the image; the studio mesh uses `CARD_FORMATS` + `fitCardBox()`. Frames must hug the art: no letterbox bars, no crop.
 - **Mobile is a different shell.** Hub ≤980 px: identity chip → vitrine → name + ⓘ → one round menu button → privacy strip. The sheets (`#hub-menu-sheet`, `#hub-card-sheet`) only exist on mobile and are inert on desktop.
-- **The studio is lazy.** No WebGL on load. `hub.js` `openStudio()` calls `Scene.init()` once, then `syncUI()`. The render loop pauses off-screen.
-- **State is local.** Settings, presets, scenes, hub data and profile live in `localStorage` under `cardgram.*.v*`. No backend; the only network call is the Three.js CDN.
-- **No new dependencies** and no build step unless the user asks.
-- **Preserve accessibility.** `aria-pressed`/`aria-selected`/`aria-current`, focus-visible, sheet focus trap, `prefers-reduced-motion`.
-- **Sound is a garnish.** Five named gestures (`tap`, `favorite`, `nav`, `open`, `error`) play the local samples in `assets/data/sounds/`; the rest of the palette is synthesized. Unlocked by the first gesture, never louder than the UI, always mutable from the hub and the studio. Mark one-off transitions `data-sound="none"` and play their sound from the transition function so a click never doubles.
+- **The studio is lazy & on-demand.** No WebGL on load. `hub.js` `openStudio()` calls `Scene.init()` once, then `syncUI()`. `scene.js` uses `stepAnimation(dt)` + `requestRender()` so idle scenes (`speed = 0`, `float = 'off'`) do not burn GPU, and video export advances `stepAnimation(1 / 30)` per frame.
+- **Security & CSP hygiene.** User-uploaded images (card faces, custom backgrounds) go through `optimizeImage()` (`<canvas>` re-encode, MIME/size check) and `safeImageUrl()`. Never use `innerHTML` with dynamic data—build DOM with `createElement` / `createElementNS` / `textContent`. CSP allows `media-src 'self' blob: https://stream.laut.fm`.
+- **Accessibility.** `<meta name="viewport">` must allow user zoom (never `user-scalable=no` or `maximum-scale=1`). Preserve `aria-pressed`/`aria-selected`/`aria-current`, focus-visible, sheet focus trap, `prefers-reduced-motion`.
+- **Production deploy.** `.github/workflows/deploy.yml` builds `_site/` with only `index.html` and `assets/` (excluding `tools/`, `readme/`, `devmode.js`, `devmode.css`, `skills/`, `exports/`).
+- **Sound is a garnish.** Five named gestures (`tap`, `favorite`, `nav`, `open`, `error`) play the `.mp3` samples in `assets/data/sounds/`; the rest of the palette is synthesized. Unlocked by the first gesture, never louder than the UI, always mutable from the hub and the studio. Mark one-off transitions `data-sound="none"` and play their sound from the transition function so a click never doubles.
 
 ## Gotchas that cost time
 

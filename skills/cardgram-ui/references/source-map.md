@@ -1,6 +1,6 @@
 # Source map — CardGram v0.5.5
 
-Root: `C:\Users\Meghan Camacho\Documents\Repos\CardGram` (adjust if moved). Line numbers are a snapshot; **regenerate them** if the file drifted:
+Root: `./` (repository root). Regenerate section/function lists if files drift:
 
 ```powershell
 Select-String -Path assets\css\hub.css -Pattern '^\s+[0-9]+\. ' | % { "{0,5}  {1}" -f $_.LineNumber, $_.Line.Trim() }
@@ -9,21 +9,26 @@ Select-String -Path assets\js\hub.js  -Pattern '^(async )?function ' | % { "{0,5
 
 ## Entry points
 
-| File | Lines | Role |
-|---|---|---|
-| `index.html` | 1545 | Whole shell: SVG sprite, Hub, sheets, Studio, dialogs |
-| `assets/css/app.css` | 2779 | Tokens, background, studio shell, controls, export, motion, responsive |
-| `assets/css/hub.css` | 5118 | Hub shell, topbar, dashboard, library, collections, profile, ambient, mobile |
-| `assets/js/app.js` | 2077 | Studio state, persistence, presets, uploads, UI sync, keyboard |
-| `assets/js/hub.js` | 2161 | Hash routing, hub rendering, profile/decks, sheets, lazy studio init |
-| `assets/js/scene.js` | 1096 | Three.js scene, card geometry + formats, camera, snapshots |
-| `assets/js/ambient.js` | 318 | Card-art palette → `--ambient-*` background tint |
-| `assets/js/export.js` | 247 | PNG snapshot and MediaStream video export |
-| `assets/js/sound.js` | 675 | Web Audio palette, gesture delegation, sound toggle + persistence |
-| `assets/js/i18n.js` | 652 | Studio dictionaries ES/EN/DE + `t()`/`applyLanguage` |
-| `assets/js/hub-i18n.js` | 604 | Hub dictionary, merged into `I18N` |
-| `assets/js/community.js` | 58 | Community adapter stub, disabled |
-| `assets/data/cards/catalog.js` | 154 | Collections/cards manifest |
+| File | Role |
+|---|---|
+| `index.html` | Whole shell: SVG sprite, Hub, sheets, Studio, dialogs (`rev=415+`) |
+| `assets/css/app.css` | Tokens §1–2, background, studio shell, controls, export, motion, responsive |
+| `assets/css/hub.css` | Hub shell, topbar, dashboard, library, collections, profile, ambient, mobile |
+| `assets/js/app.js` | Studio state, persistence, presets, `optimizeImage()`, `safeImageUrl()`, UI sync, keyboard |
+| `assets/js/hub.js` | Hash routing, hub rendering, `makeSvgIcon()`, `makeHubImage()`, profile/decks, sheets, lazy studio init, `loadDevModeIfLocal()` |
+| `assets/js/scene.js` | Three.js scene, card geometry + formats, `stepAnimation()`, `requestRender()`, camera, snapshots/video |
+| `assets/js/ambient.js` | Card-art palette → `--ambient-*` background tint |
+| `assets/js/export.js` | PNG snapshot and MediaStream video export |
+| `assets/js/sound.js` | Web Audio palette + `.mp3` samples, gesture delegation, sound toggle + persistence |
+| `assets/js/music.js` | Ambient playlist (`assets/audio/playlist.json`) + `laut.fm` radio streams |
+| `assets/js/boot.js` | Boot veil: blocks on first carousel image, lazy-loads rest via `requestIdleCallback` |
+| `assets/js/idb.js` | `CardGramIDB` helper (reserved, not yet loaded in `index.html`) |
+| `assets/js/devmode.js` | Local-only visual inspector (`localhost`/`127.0.0.1`), excluded from `_site/` deploy |
+| `assets/js/i18n.js` | Studio dictionaries ES/EN/DE + `t()`/`applyLanguage` |
+| `assets/js/hub-i18n.js` | Hub dictionary, merged into `I18N` |
+| `assets/js/community.js` | Community adapter stub, disabled |
+| `assets/data/cards/catalog.js` | Collections/cards manifest (`.webp` assets) |
+| `.github/workflows/deploy.yml` | Builds `_site/` with `index.html` + `assets/` (excluding `tools/`, `readme/`, `devmode.*`) |
 
 ## `index.html` map
 

@@ -22,8 +22,10 @@ python -m http.server 8000
 $p='index.html'; $u=New-Object System.Text.UTF8Encoding($false)
 $f=Join-Path (Get-Location) $p
 $t=[System.IO.File]::ReadAllText($f,$u)
-[System.IO.File]::WriteAllText($f,[regex]::Replace($t,'rev=\d+','rev=32'),$u)
+[System.IO.File]::WriteAllText($f,[regex]::Replace($t,'rev=\d+','rev=416'),$u)
 ```
+
+- `devmode` (`devmode.js` / `devmode.css`) is **not** loaded in production and uses **no** hardcoded PIN; it is injected dynamically by `loadDevModeIfLocal()` only on `localhost` / `127.0.0.1`.
 
 Check: `Select-String index.html -Pattern 'rev='` → all twelve rows identical.
 
