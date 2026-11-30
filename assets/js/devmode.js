@@ -21,7 +21,6 @@
   const SHOP_KEY = 'cardgram.devmode.shop.v1';
   const UNLOCK_KEY = 'cardgram.devmode.unlocked';
   const ENABLED_KEY = 'cardgram.dev.enabled';
-  const DEV_PASSWORD = '0412';
   const PANEL_ID = 'dev-panel';
   const STYLE_ID = 'devmode-style';
 
@@ -2409,7 +2408,7 @@
 
     card.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (lockInput.value.trim() === DEV_PASSWORD) {
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
         rememberUnlock();
         hideLock();
         if (lockMode === 'enable') {

@@ -422,7 +422,9 @@ const Scene = (() => {
   let customBgTexture = null;
 
   function applyCustomBackground(dataUrl) {
-    if (!dataUrl) return;
+    if (typeof dataUrl !== 'string' || !/^data:image\/(png|jpe?g|webp|avif);base64,[a-z0-9+/=]+$/i.test(dataUrl)) {
+      return;
+    }
     settings.bg = 'custom';
     if (!scene) return;
     const img = new Image();
@@ -910,6 +912,46 @@ const Scene = (() => {
   /* ------------------------------------------------------------------------
      Bucle de render
      ------------------------------------------------------------------------ */
+  let needsRender = true;
+
+  function requestRender() {
+    needsRender = true;
+  }
+
+  function stepAnimation(delta) {
+    floatTime += delta;
+
+    if (isTransitioning) {
+      const progress = Math.min((performance.now() - transitionStart) / transitionDuration, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      camera.position.lerpVectors(transStartCam, transTargetCam, eased);
+      controls.target.lerpVectors(transStartCtrl, transTargetCtrl, eased);
+      if (progress >= 1) isTransitioning = false;
+      needsRender = true;
+    }
+
+    if (settings.speed > 0) {
+      cardGroup.rotation.y += delta * 1.1 * settings.speed * settings.spinDir;
+      needsRender = true;
+    }
+
+    if (fullArtHasTexture) {
+      updateFullArtAnimation(delta);
+      needsRender = true;
+    }
+
+    if (settings.float !== 'off') {
+      applyFloatMotion(floatTime);
+      needsRender = true;
+    } else {
+      applyFloatMotion(floatTime);
+    }
+
+    if (controls.update()) {
+      needsRender = true;
+    }
+  }
+
   function animate() {
     if (!ready || renderPaused || document.hidden) {
       animationId = 0;
@@ -919,26 +961,11 @@ const Scene = (() => {
     animationId = requestAnimationFrame(animate);
 
     const delta = Math.min(clock.getDelta(), 0.05);
-    floatTime += delta;
+    stepAnimation(delta);
 
-    if (isTransitioning) {
-      const progress = Math.min((performance.now() - transitionStart) / transitionDuration, 1);
-      const eased = progress * progress * (3 - 2 * progress);
-      camera.position.lerpVectors(transStartCam, transTargetCam, eased);
-      controls.target.lerpVectors(transStartCtrl, transTargetCtrl, eased);
-      if (progress >= 1) isTransitioning = false;
-    }
-
-    if (settings.speed > 0) {
-      cardGroup.rotation.y += delta * 1.1 * settings.speed * settings.spinDir;
-    }
-
-    updateFullArtAnimation(delta);
-    applyFloatMotion(floatTime);
-    controls.update();
-
-    if (!renderPaused && !contextLost && !document.hidden) {
+    if (needsRender && !renderPaused && !contextLost && !document.hidden) {
       renderer.render(scene, camera);
+      needsRender = false;
     }
   }
 
@@ -1068,7 +1095,8 @@ const Scene = (() => {
 
     return {
       canvas,
-      renderFrame() {
+      renderFrame(dt = 1 / 30) {
+        stepAnimation(dt);
         exportCamera.position.copy(camera.position);
         exportCamera.quaternion.copy(camera.quaternion);
         exportRenderer.render(scene, exportCamera);
@@ -1192,6 +1220,7 @@ const Scene = (() => {
     isRenderPaused,
     CARD_FORMATS,
     applySettings,
+    applyCustomBackground,
     applyPose,
     getPose,
     centerCamera,
@@ -1202,6 +1231,7 @@ const Scene = (() => {
     hasFullArt: () => fullArtHasTexture,
     rebuildCard,
     resize,
+    requestRender,
     setRenderPaused,
     createVideoRenderer,
     createSnapshot

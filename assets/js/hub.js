@@ -701,11 +701,9 @@ function sanitizeHubData(raw) {
   /* Deck box elegido para "Cartas creadas": debe sobrevivir a recargas. */
   data.selectedUserBox = null;
   if (typeof raw.selectedUserBox === 'string') {
-    const boxSrc = raw.selectedUserBox.trim();
-    if (/^assets\//.test(boxSrc) && boxSrc.length <= 512) {
-      data.selectedUserBox = boxSrc;
-    } else if (boxSrc.startsWith('data:image/') && boxSrc.length <= 1200000) {
-      data.selectedUserBox = boxSrc;
+    const safeBox = typeof safeImageUrl === 'function' ? safeImageUrl(raw.selectedUserBox.trim()) : null;
+    if (safeBox && safeBox.length <= 1200000) {
+      data.selectedUserBox = safeBox;
     }
   }
 
@@ -741,7 +739,12 @@ function sanitizeHubData(raw) {
           emoji: typeof item.emoji === 'string' && item.emoji ? item.emoji.slice(0, 8) : '🃏',
           description: String(item.description || '').trim().slice(0, 120),
           coverId: cover ? cover.id : null,
-          coverImage: typeof item.coverImage === 'string' && item.coverImage.startsWith('data:image/') ? item.coverImage.slice(0, 900000) : '',
+          coverImage: (() => {
+            const safeCover = typeof safeImageUrl === 'function' && typeof item.coverImage === 'string'
+              ? safeImageUrl(item.coverImage.trim())
+              : null;
+            return safeCover && safeCover.length <= 900000 ? safeCover : '';
+          })(),
           cardIds,
           side: {
             name: String(sideRaw.name || 'Side Deck').trim().slice(0, 32) || 'Side Deck',
@@ -1004,9 +1007,19 @@ function renderMissions() {
       const row = makeNode('div', `hub-mission${done ? ' is-done' : ''}`);
       row.dataset.mission = mission.id;
 
+function makeSvgIcon(iconId) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${iconId}`);
+  svg.appendChild(use);
+  return svg;
+}
+
       const icon = makeNode('span', 'hub-mission-icon');
       icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = `<svg class="icon"><use href="#${mission.icon}"></use></svg>`;
+      icon.appendChild(makeSvgIcon(mission.icon));
 
       const copy = makeNode('span', 'hub-mission-copy');
       const title = makeNode('strong', null, t(mission.title));
@@ -1014,7 +1027,7 @@ function renderMissions() {
       copy.append(title, hint);
 
       const state = makeNode('span', 'hub-mission-state');
-      if (done) state.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>';
+      if (done) state.appendChild(makeSvgIcon('i-check'));
       else state.textContent = t('mission_pending');
 
       row.append(icon, copy, state);
@@ -1686,16 +1699,23 @@ function renderTheaterCard(index) {
     hub.els.packCardCounter.textContent = `${Math.min(index + 1, total)} / ${total}`;
   }
   if (hub.els.packStepDots) {
-    hub.els.packStepDots.innerHTML = packOverlayState.cards
-      .map((_, i) => `<span class="pack-step-dot ${i === index ? 'is-active' : ''} ${packOverlayState.revealedSet.has(i) ? 'is-revealed' : ''}"></span>`)
-      .join('');
+    hub.els.packStepDots.replaceChildren(
+      ...packOverlayState.cards.map((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = `pack-step-dot${i === index ? ' is-active' : ''}${packOverlayState.revealedSet.has(i) ? ' is-revealed' : ''}`;
+        return dot;
+      })
+    );
   }
   if (hub.els.packTheaterPrev) hub.els.packTheaterPrev.disabled = index === 0;
   if (hub.els.packTheaterNext) {
+    const label = document.createElement('span');
     if (index === total - 1) {
-      hub.els.packTheaterNext.innerHTML = '<span>Completar</span><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>';
+      label.textContent = 'Completar';
+      hub.els.packTheaterNext.replaceChildren(label, makeSvgIcon('i-check'));
     } else {
-      hub.els.packTheaterNext.innerHTML = '<span>Siguiente</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>';
+      label.textContent = 'Siguiente';
+      hub.els.packTheaterNext.replaceChildren(label, makeSvgIcon('i-arrow-right'));
     }
   }
 
@@ -9757,3 +9777,19 @@ if (document.readyState === 'loading') {
 } else {
   initHoloFinish();
 }
+
+/* Carga devmode únicamente en entorno local (localhost / 127.0.0.1). */
+(function loadDevModeIfLocal() {
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!isLocal) return;
+  const row = document.getElementById('hub-devmode-row');
+  if (row) row.hidden = false;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'assets/css/devmode.css?v=0.5.5&rev=413';
+  document.head.appendChild(link);
+  const script = document.createElement('script');
+  script.src = 'assets/js/devmode.js?v=0.5.5&rev=413';
+  script.defer = true;
+  document.head.appendChild(script);
+})();

@@ -195,9 +195,12 @@
       images = carousel.concat(extra);
     }
 
-    const results = await Promise.all(images.map(loadImage));
-    images = results.filter(Boolean);
-    carousel = results.slice(0, carousel.length).filter(Boolean);
+    const firstSrc = carousel[0];
+    const firstLoaded = firstSrc ? await loadImage(firstSrc) : null;
+    const restCarousel = carousel.slice(1);
+    carousel = firstLoaded ? [firstLoaded] : [];
+    images = [...carousel];
+
     if (carousel.length) {
       bgA.style.backgroundImage = `url("${carousel[0]}")`;
       bgA.style.setProperty('--kb-x', '0.9%');
@@ -206,7 +209,23 @@
       active = bgA;
       index = 0;
       updateRealityTag();
-      carouselTimer = window.setInterval(playCarousel, 7200);
+    }
+
+    const scheduleIdle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 120));
+    if (restCarousel.length || extra.length) {
+      scheduleIdle(() => {
+        Promise.all(restCarousel.map(loadImage)).then((loaded) => {
+          const valid = loaded.filter(Boolean);
+          if (valid.length) {
+            carousel.push(...valid);
+            images.push(...valid);
+            if (!carouselTimer && carousel.length > 1) {
+              carouselTimer = window.setInterval(playCarousel, 7200);
+            }
+          }
+        });
+        extra.forEach((src) => loadImage(src));
+      });
     }
     if (hint) hint.textContent = tr('boot_preparing', 'Preparando tu estudio…');
     await Promise.all([waitForHub(9000), waitForFonts()]);

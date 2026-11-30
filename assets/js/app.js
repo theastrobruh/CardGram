@@ -2266,19 +2266,20 @@ function setupControls() {
   }
 
   if (el.customBgInput) {
-    el.customBgInput.addEventListener('change', () => {
+    el.customBgInput.addEventListener('change', async () => {
       const file = el.customBgInput.files && el.customBgInput.files[0];
+      el.customBgInput.value = '';
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target.result;
+      try {
+        const dataUrl = await optimizeImage(file);
         if (Scene.isReady() && typeof Scene.applyCustomBackground === 'function') {
           Scene.applyCustomBackground(dataUrl);
         }
         if (el.quickBgPopup) el.quickBgPopup.hidden = true;
         toast(t('upload_ok'), { type: 'success' });
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        toast(err && err.message ? err.message : t('upload_err'), { type: 'error' });
+      }
     });
   }
   function syncQuickCfgUI() {

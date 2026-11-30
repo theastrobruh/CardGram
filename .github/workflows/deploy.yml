@@ -30,11 +30,18 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Preparar artefacto de producción
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets _site/
+          rm -rf _site/assets/data/cards/tools _site/assets/data/readme
+          rm -f _site/assets/js/devmode.js _site/assets/css/devmode.css
+
       - name: Subir artefacto de Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          # Servir la raíz del repositorio
-          path: '.'
+          path: '_site'
 
       - name: Desplegar a GitHub Pages
         id: deployment

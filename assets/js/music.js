@@ -168,7 +168,11 @@
           button.className = `music-track${active ? ' active' : ''}`;
           button.dataset.musicTrack = scene.id;
           button.dataset.musicTrackIndex = String(index);
-          button.innerHTML = `<span>${tr(`music_scene_${scene.id.replace('-', '_')}`, scene.label)}</span><small>${trackName(src)}</small>`;
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = tr(`music_scene_${scene.id.replace('-', '_')}`, scene.label);
+          const nameSmall = document.createElement('small');
+          nameSmall.textContent = trackName(src);
+          button.append(labelSpan, nameSmall);
           tracks.appendChild(button);
         });
       });
