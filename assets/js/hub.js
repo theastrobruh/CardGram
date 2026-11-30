@@ -417,6 +417,16 @@ function makeNode(tag, className, text) {
   return node;
 }
 
+function makeSvgIcon(iconId) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${iconId}`);
+  svg.appendChild(use);
+  return svg;
+}
+
 function makeHubImage(src, alt) {
   const img = document.createElement('img');
   img.src = src;
@@ -1006,16 +1016,6 @@ function renderMissions() {
       const done = missionDone(mission.id);
       const row = makeNode('div', `hub-mission${done ? ' is-done' : ''}`);
       row.dataset.mission = mission.id;
-
-function makeSvgIcon(iconId) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'icon');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `#${iconId}`);
-  svg.appendChild(use);
-  return svg;
-}
 
       const icon = makeNode('span', 'hub-mission-icon');
       icon.setAttribute('aria-hidden', 'true');
@@ -2922,7 +2922,7 @@ function renderShopStores() {
 
   const building = makeNode('span', 'shop-store-building');
   const art = makeNode('span', 'shop-store-art');
-  art.appendChild(makeHubImage('assets/data/shops/theastrobruh-cover.png', 'Astro~Verse Shop'));
+  art.appendChild(makeHubImage('assets/data/shops/theastrobruh-cover.webp', 'Astro~Verse Shop'));
   building.appendChild(art);
   building.appendChild(makeNode('span', 'shop-store-name', 'Astro~Verse'));
   button.appendChild(building);
@@ -6356,7 +6356,7 @@ function explorePacks() {
 function makeExploreCreatorCard() {
   const button = makeHubButton('explore-creator explore-shop', null, { exploreCreator: 'theastrobruh' });
   const cover = makeNode('span', 'explore-shop-cover');
-  cover.appendChild(makeHubImage('assets/data/shops/theastrobruh-cover.png', 'theAstroBruh Shop'));
+  cover.appendChild(makeHubImage('assets/data/shops/theastrobruh-cover.webp', 'theAstroBruh Shop'));
   button.appendChild(cover);
 
   const body = makeNode('span', 'explore-shop-body');

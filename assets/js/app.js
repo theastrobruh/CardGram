@@ -2278,7 +2278,9 @@ function setupControls() {
         if (el.quickBgPopup) el.quickBgPopup.hidden = true;
         toast(t('upload_ok'), { type: 'success' });
       } catch (err) {
-        toast(err && err.message ? err.message : t('upload_err'), { type: 'error' });
+        const code = err && err.code;
+        const message = code === 'type' ? t('upload_type') : code === 'size' ? t('upload_size') : t('upload_read');
+        toast(message, { type: 'error', duration: 5000 });
       }
     });
   }

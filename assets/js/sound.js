@@ -32,11 +32,11 @@
   /* Muestras puntuales: sustituyen únicamente al gesto con el mismo nombre.
      El resto de la paleta sigue siendo sintetizada. */
   const SAMPLES = {
-    tap: { src: 'assets/data/sounds/click - tap.wav', gain: 0.55 },
-    favorite: { src: 'assets/data/sounds/favorite-card-select.wav', gain: 0.6 },
-    nav: { src: 'assets/data/sounds/options click.wav', gain: 0.45 },
-    open: { src: 'assets/data/sounds/menu-button-select.wav', gain: 0.6 },
-    error: { src: 'assets/data/sounds/warning-alert.wav', gain: 0.65 }
+    tap: { src: 'assets/data/sounds/click - tap.mp3', gain: 0.55 },
+    favorite: { src: 'assets/data/sounds/favorite-card-select.mp3', gain: 0.6 },
+    nav: { src: 'assets/data/sounds/options click.mp3', gain: 0.45 },
+    open: { src: 'assets/data/sounds/menu-button-select.mp3', gain: 0.6 },
+    error: { src: 'assets/data/sounds/warning-alert.mp3', gain: 0.65 }
   };
   const samplePool = Object.create(null);
 

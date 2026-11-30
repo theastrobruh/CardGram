@@ -190,6 +190,7 @@ const Scene = (() => {
       controls.rotateSpeed = 0.8;
       controls.zoomSpeed = 0.75;
       controls.target.set(0, 0, 0);
+      controls.addEventListener('change', requestRender);
 
       buildLighting();
 
@@ -330,6 +331,7 @@ const Scene = (() => {
      ------------------------------------------------------------------------ */
   function applySettings(next) {
     if (!next || typeof next !== 'object') return;
+    requestRender();
     const previous = { ...settings };
     Object.assign(settings, next);
 
@@ -441,6 +443,7 @@ const Scene = (() => {
         wrapper.style.backgroundSize = 'cover';
         wrapper.style.backgroundPosition = 'center';
       }
+      requestRender();
     };
     img.src = dataUrl;
   }
@@ -448,6 +451,7 @@ const Scene = (() => {
   function applyBackground(key) {
     settings.bg = key;
     if (!scene) return;
+    requestRender();
 
     if (key === 'custom' && customBgTexture) {
       scene.background = customBgTexture;
@@ -534,6 +538,7 @@ const Scene = (() => {
 
   function rebuildCard() {
     if (!cardGroup) return;
+    requestRender();
 
     while (cardGroup.children.length > 0) {
       const child = cardGroup.children[0];
@@ -690,6 +695,7 @@ const Scene = (() => {
 
   function clearFullArt() {
     setFullArtTexture(null);
+    requestRender();
   }
 
   function setFullArtEnabled(enabled) {
@@ -699,6 +705,7 @@ const Scene = (() => {
       fullArtMix = 0;
       fullArtUniforms.uFullArtMix.value = 0;
     }
+    requestRender();
   }
 
   function smoothStep(value) {
@@ -755,6 +762,7 @@ const Scene = (() => {
 
   function setSideTexture(side, texture) {
     if (!texture) return;
+    requestRender();
     if (side === 'front') {
       if (frontTexture && frontTexture !== texture) {
         frontTexture.dispose();
@@ -880,6 +888,7 @@ const Scene = (() => {
 
   function applyPose(pose) {
     if (!ready || !pose || !Array.isArray(pose.pos) || !Array.isArray(pose.target)) return null;
+    requestRender();
 
     transStartCam.copy(camera.position);
     transTargetCam.fromArray(pose.pos);
@@ -897,6 +906,7 @@ const Scene = (() => {
 
   function centerCamera() {
     if (!ready) return;
+    requestRender();
     isTransitioning = false;
     settings.posX = 0;
     settings.posY = 0;
@@ -1013,6 +1023,7 @@ const Scene = (() => {
      ------------------------------------------------------------------------ */
   function resize(options) {
     if (!ready) return null;
+    requestRender();
 
     const opts = options || {};
     const aspect = opts.aspect || '9:16';
@@ -1160,6 +1171,7 @@ const Scene = (() => {
 
   function onContextRestored() {
     contextLost = false;
+    requestRender();
     window.dispatchEvent(new CustomEvent('cardgram:contextrestored'));
   }
 

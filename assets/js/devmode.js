@@ -2326,6 +2326,9 @@
 
   /* -------------------------------------------------------------- candado */
   function isUnlocked() {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      return true;
+    }
     try {
       return sessionStorage.getItem(UNLOCK_KEY) === '1';
     } catch (error) {
@@ -2435,6 +2438,12 @@
   }
 
   function showLock(mode) {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      rememberUnlock();
+      if (mode === 'enable') setEnabled(true);
+      setActive(true);
+      return;
+    }
     if (!lockEl) return;
     lockMode = mode === 'enable' ? 'enable' : 'open';
     setActive(false);
