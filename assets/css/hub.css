@@ -22390,8 +22390,8 @@ button.hub-top-icon {
   z-index: 320;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-end;
-  padding: 88px 18px 18px;
+  justify-content: flex-start;
+  padding: 78px 18px 18px;
 }
 
 .hub-missions[hidden] {
