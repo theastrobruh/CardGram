@@ -1080,6 +1080,17 @@ function openMissions() {
   if (settings) settings.hidden = true;
   if (settingsToggle) settingsToggle.setAttribute('aria-expanded', 'false');
   renderMissions();
+  const btn = document.getElementById('hub-missions-btn');
+  if (btn && window.innerWidth > 980) {
+    const rect = btn.getBoundingClientRect();
+    const left = Math.max(12, Math.min(Math.round(rect.left), window.innerWidth - 360));
+    const top = Math.round(rect.bottom + 10);
+    panel.style.paddingLeft = `${left}px`;
+    panel.style.paddingTop = `${top}px`;
+  } else {
+    panel.style.paddingLeft = '';
+    panel.style.paddingTop = '';
+  }
   panel.hidden = false;
   document.querySelectorAll('[data-missions-open]').forEach((button) => {
     button.setAttribute('aria-expanded', 'true');
