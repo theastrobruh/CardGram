@@ -40,10 +40,10 @@
 
   function shopBackgroundForNow() {
     const hour = new Date().getHours();
-    if (hour >= 5 && hour < 9) return 'assets/data/shop_assets/dawn.webp';
-    if (hour >= 9 && hour < 17) return 'assets/data/shop_assets/day.webp';
-    if (hour >= 17 && hour < 20) return 'assets/data/shop_assets/afternoon.webp';
-    return 'assets/data/shop_assets/night.webp';
+    if (hour >= 5 && hour < 9) return 'assets/data/loading/desktop/DAWN.webp';
+    if (hour >= 9 && hour < 17) return 'assets/data/loading/desktop/DAY.webp';
+    if (hour >= 17 && hour < 20) return 'assets/data/loading/desktop/AFTERNOON.webp';
+    return 'assets/data/loading/desktop/NIGHT.webp';
   }
 
   function shuffled(list) {
@@ -187,11 +187,14 @@
         : selected
           ? selected.filter((src) => typeof src === 'string')
           : [];
-      /* Orden curado: el mismo salón visto desde realidades alternativas. */
-      carousel.push(...(custom.length ? custom : fallback));
+      const nowBg = shopBackgroundForNow();
+      const ordered = custom.length
+        ? [nowBg, ...custom.filter((src) => src !== nowBg)]
+        : [nowBg, ...fallback];
+      carousel.push(...ordered);
       images = carousel.concat(extra);
     } catch (error) {
-      carousel = [...fallback, shopBackgroundForNow()];
+      carousel = [shopBackgroundForNow(), ...fallback];
       images = carousel.concat(extra);
     }
 
