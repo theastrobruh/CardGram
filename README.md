@@ -13,7 +13,7 @@
 [![GitHub Pages](https://img.shields.io/badge/Live%20on-GitHub%20Pages-222?logo=github&logoColor=white)](https://theastrobruh.github.io/CardGram/)
 [![Three.js](https://img.shields.io/badge/Three.js-r128-black?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Version](https://img.shields.io/badge/Version-v0.5.5-00d2d3)](#)
-[![License](https://img.shields.io/badge/License-MIT-green)](#-license)
+[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue)](#-license)
 [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/theastrobruh)
 
 <br/>
@@ -320,7 +320,7 @@ CardGram is **free, open-source, and community-driven**. If it inspires you, hel
 
 ## 📄 License
 
-MIT © 2026 — Free to use, modify, and share.
+PolyForm Noncommercial 1.0.0 © 2026 — See [LICENSE](LICENSE) and https://polyformproject.org/licenses/noncommercial/1.0.0/.
 
 <div align="center">
 
