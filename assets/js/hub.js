@@ -215,7 +215,7 @@ const HUB_HOME_DEFAULT = {
   loose: []
 };
 
-const HUB_PANELS = ['home', 'booster', 'collections', 'explore', 'plaza', 'about', 'profile', 'combo-blitz', 'expeditions'];
+const HUB_PANELS = ['home', 'booster', 'collections', 'explore', 'plaza', 'about', 'profile'];
 
 const DECK_EMOJIS = [
   '🃏', '🔥', '🌙', '⭐', '✨', '🐉', '🦊', '🐱',
@@ -7125,12 +7125,6 @@ function setActivePanel(panel, options = {}) {
     renderExplore();
   } else if (target === 'profile') {
     renderProfileForm();
-  } else if (target === 'home') {
-    renderGameplayHomeStrip();
-  } else if (target === 'combo-blitz' && window.CardGramComboBlitzUI) {
-    window.CardGramComboBlitzUI.render();
-  } else if (target === 'expeditions' && window.CardGramExpeditionsUI) {
-    window.CardGramExpeditionsUI.render();
   }
 
   refreshCardRatios();
@@ -7142,70 +7136,6 @@ function setActivePanel(panel, options = {}) {
   /* Entrada en cascada: primero los renders, después los textos y el resto. */
   const cascadePanel = hub.root.querySelector(`.hub-panel[data-hub-panel="${target}"]`);
   window.requestAnimationFrame(() => playPanelCascade(cascadePanel));
-}
-
-function renderGameplayHomeStrip() {
-  const strip = document.getElementById('gp-home-strip');
-  const State = window.CardGramGameplayState;
-  if (!strip || !State) return;
-  const s = State.getState();
-  const readyExp = s.expeditions.active.filter((a) => Date.now() >= a.endsAt).length;
-  const freeSlots = Math.max(0, 3 - s.expeditions.active.length);
-
-  strip.innerHTML = '';
-
-  const mkCard = (micro, title, sub, btnLabel, onClick) => {
-    const card = document.createElement('div');
-    card.className = 'gp-home-card';
-    const m = document.createElement('span');
-    m.className = 'gp-micro';
-    m.textContent = micro;
-    const h = document.createElement('strong');
-    h.textContent = title;
-    const p = document.createElement('small');
-    p.textContent = sub;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'gp-btn gp-btn-primary';
-    b.textContent = btnLabel;
-    b.addEventListener('click', onClick);
-    card.append(m, h, p, b);
-    return card;
-  };
-
-  strip.appendChild(
-    mkCard(
-      'COMBO BLITZ',
-      `Best ${s.comboBlitz.bestScore} · Diario ${s.comboBlitz.dailyBestScore}`,
-      `${s.comboBlitz.runsWon}/${s.comboBlitz.runsPlayed} runs`,
-      'Jugar Blitz',
-      () => navigate('combo-blitz')
-    )
-  );
-
-  strip.appendChild(
-    mkCard(
-      'EXPEDICIONES',
-      readyExp > 0 ? `${readyExp} lista(s)` : `${freeSlots} libres`,
-      `${s.expeditions.completedCount} completadas`,
-      'Abrir Expeds',
-      () => navigate('expeditions')
-    )
-  );
-
-  const fragCard = mkCard(
-    'FRAGMENTOS DE SOBRE',
-    `${s.packFragments} / 100`,
-    `${s.coins} coins`,
-    s.packFragments >= 100 ? 'Canjear Sobre' : 'Ir a Sobres',
-    () => {
-      if (State.canRedeemPack() && State.redeemPackFragments()) {
-        renderGameplayHomeStrip();
-      }
-      navigate('booster');
-    }
-  );
-  strip.appendChild(fragCard);
 }
 
 function showHub(panel) {
