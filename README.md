@@ -9,12 +9,12 @@
 
 > **Real-time WebGL 3D showcase & reel creator, plus a full collectible card hub — for trading card artists, digital collectors, and content creators. Zero install, runs in your browser.**
 
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/theastrobruh/CardGram/actions)
-[![GitHub Pages](https://img.shields.io/badge/Live%20on-GitHub%20Pages-222?logo=github&logoColor=white)](https://theastrobruh.github.io/CardGram/)
-[![Three.js](https://img.shields.io/badge/Three.js-r128-black?logo=threedotjs&logoColor=white)](https://threejs.org/)
-[![Version](https://img.shields.io/badge/Version-v0.5.5-00d2d3)](#)
-[![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue)](#-license)
-[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/theastrobruh)
+[![CI/CD](assets/data/readme/badges/ci.svg)](https://github.com/theastrobruh/CardGram/actions)
+[![GitHub Pages](assets/data/readme/badges/pages.svg)](https://theastrobruh.github.io/CardGram/)
+[![Three.js](assets/data/readme/badges/threejs.svg)](https://threejs.org/)
+[![Version](assets/data/readme/badges/version.svg)](#)
+[![License](assets/data/readme/badges/license.svg)](#-license)
+[![Ko-fi](assets/data/readme/badges/kofi.svg)](https://ko-fi.com/theastrobruh)
 
 <br/>
 
