@@ -32,12 +32,17 @@
 
   function getOwnedCards() {
     const catalog = global.CardGramCatalog;
-    const booster = global.hubBooster;
     if (!catalog || !global.CardGramCardAdapter) return [];
-    return global.CardGramCardAdapter.getOwnedUniversalCards(
-      catalog.cards,
-      booster && booster.owned
-    );
+    let ownedMap = global.hubBooster && global.hubBooster.owned;
+    if (!ownedMap) {
+      try {
+        const raw = JSON.parse(global.localStorage.getItem('cardgram.booster.v1') || '{}');
+        ownedMap = raw.owned || {};
+      } catch (_e) {
+        ownedMap = {};
+      }
+    }
+    return global.CardGramCardAdapter.getOwnedUniversalCards(catalog.cards, ownedMap);
   }
 
   function ensureBoard() {
@@ -189,9 +194,9 @@
     header.appendChild(titleGroup);
 
     const statsRow = el('div', 'gp-stats-row');
-    statsRow.appendChild(el('span', 'gp-pill', `🪙 ${s.coins}`));
-    statsRow.appendChild(el('span', 'gp-pill', `🧩 ${s.packFragments}/100`));
-    const refreshBtn = el('button', 'gp-btn', `${t('exp_refresh', 'Refrescar')} (25 🪙)`);
+    statsRow.appendChild(el('span', 'gp-pill', `${s.coins} Coins`));
+    statsRow.appendChild(el('span', 'gp-pill', `${s.packFragments}/100 Frag`));
+    const refreshBtn = el('button', 'gp-btn', `${t('exp_refresh', 'Refrescar')} (25 Coins)`);
     refreshBtn.type = 'button';
     refreshBtn.disabled = s.coins < Engine.MANUAL_REFRESH_COST;
     refreshBtn.addEventListener('click', manualRefresh);
@@ -234,7 +239,7 @@
       const isSelected = selectedContractId === contract.id;
       const durInfo = Engine.DURATIONS[contract.durationId] || Engine.DURATIONS.quick;
       card.appendChild(el('span', 'gp-micro', t(durInfo.labelKey, contract.durationId)));
-      card.appendChild(el('strong', '', `${contract.baseCoins} 🪙 · ${contract.baseFragments} 🧩`));
+      card.appendChild(el('strong', '', `${contract.baseCoins} Coins · ${contract.baseFragments} Frag`));
 
       const evalRes = isSelected
         ? Engine.evaluateExpedition(contract, draftTeam)
@@ -248,7 +253,7 @@
       card.appendChild(reqList);
 
       if (isSelected) {
-        card.appendChild(el('div', 'gp-pill', `${t('exp_efficiency', 'Eficiencia')}: ${evalRes.efficiency}%${evalRes.isCritical ? ' · 🔥 Crítico' : ''}`));
+        card.appendChild(el('div', 'gp-pill', `${t('exp_efficiency', 'Eficiencia')}: ${evalRes.efficiency}%${evalRes.isCritical ? ' · Crítico' : ''}`));
         const slots = el('div', 'exp-slots');
         for (let i = 0; i < 3; i += 1) {
           const slot = el('div', 'exp-slot');
@@ -280,7 +285,7 @@
           img.src = c.image;
           img.alt = c.name;
           btn.appendChild(img);
-          btn.appendChild(el('div', 'cb-card-name', isBusy ? `🔒 ${c.name}` : c.name));
+          btn.appendChild(el('div', 'cb-card-name', isBusy ? `[En misión] ${c.name}` : c.name));
           btn.addEventListener('click', () => {
             if (inDraft) {
               draftTeam = draftTeam.filter((d) => d.cardId !== c.cardId);
@@ -341,7 +346,7 @@
         b2.addEventListener('click', () => resolveMicroEvent('normal'));
         row.append(b1, b2);
       } else {
-        const b1 = el('button', 'gp-btn gp-btn-primary', t('exp_ev_collect', '¡Genial! (+15 🧩)'));
+        const b1 = el('button', 'gp-btn gp-btn-primary', t('exp_ev_collect', 'Recoger (+15 Frag)'));
         b1.type = 'button';
         b1.addEventListener('click', () => resolveMicroEvent('collect'));
         row.append(b1);

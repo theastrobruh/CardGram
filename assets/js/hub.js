@@ -7176,9 +7176,9 @@ function renderGameplayHomeStrip() {
   strip.appendChild(
     mkCard(
       'COMBO BLITZ',
-      `🏆 ${s.comboBlitz.bestScore} · 📅 ${s.comboBlitz.dailyBestScore}`,
+      `Best ${s.comboBlitz.bestScore} · Diario ${s.comboBlitz.dailyBestScore}`,
       `${s.comboBlitz.runsWon}/${s.comboBlitz.runsPlayed} runs`,
-      'Jugar Combo Blitz',
+      'Jugar Blitz',
       () => navigate('combo-blitz')
     )
   );
@@ -7186,17 +7186,17 @@ function renderGameplayHomeStrip() {
   strip.appendChild(
     mkCard(
       'EXPEDICIONES',
-      readyExp > 0 ? `🎁 ${readyExp} lista(s)` : `🧭 ${freeSlots} libres`,
+      readyExp > 0 ? `${readyExp} lista(s)` : `${freeSlots} libres`,
       `${s.expeditions.completedCount} completadas`,
-      'Abrir Expediciones',
+      'Abrir Expeds',
       () => navigate('expeditions')
     )
   );
 
   const fragCard = mkCard(
     'FRAGMENTOS DE SOBRE',
-    `🧩 ${s.packFragments} / 100`,
-    `🪙 ${s.coins} monedas`,
+    `${s.packFragments} / 100`,
+    `${s.coins} coins`,
     s.packFragments >= 100 ? 'Canjear Sobre' : 'Ir a Sobres',
     () => {
       if (State.canRedeemPack() && State.redeemPackFragments()) {

@@ -21,13 +21,17 @@
 
   function getOwnedCards() {
     const catalog = global.CardGramCatalog;
-    const booster = global.hubBooster;
     if (!catalog || !global.CardGramCardAdapter) return [];
-    const owned = global.CardGramCardAdapter.getOwnedUniversalCards(
-      catalog.cards,
-      booster && booster.owned
-    );
-    return owned;
+    let ownedMap = global.hubBooster && global.hubBooster.owned;
+    if (!ownedMap) {
+      try {
+        const raw = JSON.parse(global.localStorage.getItem('cardgram.booster.v1') || '{}');
+        ownedMap = raw.owned || {};
+      } catch (_e) {
+        ownedMap = {};
+      }
+    }
+    return global.CardGramCardAdapter.getOwnedUniversalCards(catalog.cards, ownedMap);
   }
 
   function startRun(deckMode, isDaily) {
@@ -240,9 +244,9 @@
     header.appendChild(titleGroup);
 
     const statsRow = el('div', 'gp-stats-row');
-    statsRow.appendChild(el('span', 'gp-pill', `🪙 ${s.coins}`));
-    statsRow.appendChild(el('span', 'gp-pill', `🧩 ${s.packFragments}/100`));
-    statsRow.appendChild(el('span', 'gp-pill', `🏆 ${s.comboBlitz.bestScore}`));
+    statsRow.appendChild(el('span', 'gp-pill', `${s.coins} Coins`));
+    statsRow.appendChild(el('span', 'gp-pill', `${s.packFragments}/100 Frag`));
+    statsRow.appendChild(el('span', 'gp-pill', `Best ${s.comboBlitz.bestScore}`));
     const backBtn = el('button', 'gp-btn', t('gp_back_home', 'Volver'));
     backBtn.type = 'button';
     backBtn.addEventListener('click', () => {
@@ -292,7 +296,7 @@
       const sum = el('div', 'gp-glass gp-header');
       const msg = run.won ? t('cb_victory', '¡Victoria en Combo Blitz!') : t('cb_defeat', 'Fin de la partida');
       sum.appendChild(el('h3', 'gp-title', msg));
-      sum.appendChild(el('p', '', `${t('cb_total_score', 'Puntaje total')}: ${run.totalRunScore} · +${run.rewards.coins} 🪙 · +${run.rewards.packFragments} 🧩`));
+      sum.appendChild(el('p', '', `${t('cb_total_score', 'Puntaje total')}: ${run.totalRunScore} · +${run.rewards.coins} Coins · +${run.rewards.packFragments} Frag`));
       const again = el('button', 'gp-btn gp-btn-primary', t('cb_play_again', 'Jugar de nuevo'));
       again.type = 'button';
       again.addEventListener('click', () => {
@@ -365,7 +369,7 @@
     if (run.relics.length > 0) {
       const relRow = el('div', 'cb-relics-row');
       run.relics.forEach((r) => {
-        relRow.appendChild(el('span', 'gp-pill', `✨ ${t(r.nameKey, r.id)}`));
+        relRow.appendChild(el('span', 'gp-pill', t(r.nameKey, r.id)));
       });
       shell.appendChild(relRow);
     }

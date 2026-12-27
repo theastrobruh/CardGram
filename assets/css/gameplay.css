@@ -172,8 +172,32 @@
 }
 
 @media (max-width: 760px) {
+  .gp-shell {
+    padding: 10px 10px 32px;
+    gap: 12px;
+  }
+  .gp-header {
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  .gp-title {
+    font-size: 18px;
+  }
+  .gp-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
   .cb-hand {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+  .cb-card {
+    padding: 6px;
+    border-radius: 14px;
+  }
+  .exp-grid {
+    grid-template-columns: 1fr;
   }
 }
 
